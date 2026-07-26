@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter Assessment Test | Rose Buds English School</title>
+    
+    <!-- Premium Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Required Libraries for Confetti & PDF Generation -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* ================= ULTRA PREMIUM UI VARIABLES ================= */
+        :root {
+            --royal-blue: #4169E1;
+            --electric-cyan: #00FFFF;
+            --aurora-purple: #7B68EE;
+            --premium-white: #FFFFFF;
+            --golden-glow: #FFD700;
+            --neon-pink: #FF69B4;
+            --emerald-green: #50C878;
+            --danger-red: #FF3333;
+            --bg-dark: #0B0C10;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body {
+            background-color: var(--bg-dark); color: var(--premium-white);
+            min-height: 100vh; overflow-x: hidden; position: relative;
+            /* Disable text selection and dragging for anti-cheat */
+            user-select: none; -webkit-user-drag: none;
+        }
+
+        /* ================= DYNAMIC AURORA BACKGROUND ================= */
+        .aurora-bg {
+            position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(65, 105, 225, 0.25), transparent 40%),
+                        radial-gradient(circle at 80% 20%, rgba(123, 104, 238, 0.25), transparent 30%),
+                        radial-gradient(circle at 20% 80%, rgba(0, 255, 255, 0.15), transparent 30%);
+            filter: blur(80px); animation: auroraAnim 15s infinite alternate; z-index: -2;
+        }
+        @keyframes auroraAnim { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-5%, 5%) scale(1.1); } }
+        
+        .floating-icons i {
+            position: fixed; color: rgba(255,255,255,0.03); font-size: 6rem;
+            animation: floatIcon 20s infinite linear; z-index: -1; pointer-events: none;
+        }
+        @keyframes floatIcon { 0% { transform: translateY(110vh) rotate(0deg); } 100% { transform: translateY(-20vh) rotate(360deg); } }
+
+        /* ================= GLASSMORPHISM SYSTEM ================= */
+        .glass-panel {
+            background: rgba(11, 12, 16, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: var(--glass-shadow);
+        }
+        
+        .screen { display: none; opacity: 0; padding: 20px; max-width: 1000px; margin: 30px auto; width: 95%; transition: 0.5s ease; }
+        .screen.active { display: block; opacity: 1; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* ================= BRANDING & HEADERS ================= */
+        .branding-header { text-align: center; margin-bottom: 25px; }
+        .branding-header h1 { color: var(--golden-glow); font-size: 2.2rem; font-weight: 800; text-shadow: 0 0 20px rgba(255, 215, 0, 0.4); margin-bottom: 5px;}
+        .branding-header h2 { color: var(--electric-cyan); font-size: 1.4rem; font-weight: 600; margin-bottom: 15px;}
+        .teacher-badge { display: inline-block; background: rgba(255,255,255,0.1); border: 1px solid var(--aurora-purple); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; margin-bottom: 10px; color: var(--neon-pink);}
+
+        /* ================= BUTTONS & INPUTS ================= */
+        .premium-btn {
+            background: linear-gradient(135deg, var(--royal-blue), var(--aurora-purple));
+            color: white; border: 1px solid rgba(255,255,255,0.2); padding: 14px 28px; font-size: 1.1rem; font-weight: 600;
+            border-radius: 12px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(123, 104, 238, 0.4);
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase;
+        }
+        .premium-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 255, 255, 0.5); border-color: var(--electric-cyan); }
+        .premium-btn:disabled { background: #333; box-shadow: none; cursor: not-allowed; opacity: 0.6; border-color: transparent;}
+        
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group input, .input-group select {
+            width: 100%; padding: 15px 20px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+            border-radius: 10px; color: white; font-size: 1rem; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--electric-cyan); background: rgba(255,255,255,0.1); box-shadow: 0 0 15px rgba(0, 255, 255, 0.2); }
+        .input-group input::placeholder { color: #888; }
+
+        /* ================= DASHBOARD & TIMER ================= */
+        .live-dashboard { display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; border-radius: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; border-bottom: 2px solid var(--aurora-purple);}
+        .dash-item { font-weight: 600; display: flex; gap: 10px; align-items: center; font-size: 1.1rem;}
+        .dash-item.timer { color: var(--neon-pink); font-size: 1.4rem; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px var(--neon-pink);}
+        .dash-item.xp { color: var(--golden-glow); }
+        
+        /* Question Tracker Grid */
+        .tracker-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border);}
+        .track-box { width: 35px; height: 35px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; border: 1px solid var(--glass-border); transition: 0.3s;}
+        .track-box.active { border-color: var(--electric-cyan); box-shadow: 0 0 10px var(--electric-cyan); transform: scale(1.1);}
+        .track-box.correct { background: rgba(80, 200, 120, 0.3); border-color: var(--emerald-green); color: var(--emerald-green);}
+        .track-box.wrong { background: rgba(255, 51, 51, 0.3); border-color: var(--danger-red); color: var(--danger-red);}
+        .track-box.subjective { background: rgba(123, 104, 238, 0.3); border-color: var(--aurora-purple); color: var(--aurora-purple);}
+
+        /* ================= QUESTION UI ================= */
+        .question-meta { color: var(--electric-cyan); font-weight: 600; margin-bottom: 10px; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 1px;}
+        .question-text { font-size: 1.4rem; font-weight: 600; margin-bottom: 25px; line-height: 1.5; }
+        
+        .options-grid { display: grid; gap: 12px; }
+        .option-item {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 16px 20px;
+            border-radius: 12px; cursor: pointer; transition: 0.3s; font-size: 1.1rem; display: flex; align-items: center; gap: 15px;
+        }
+        .option-item:hover { background: rgba(255,255,255,0.1); border-color: var(--electric-cyan); transform: translateX(10px); }
+        .option-item.locked { pointer-events: none; }
+        .option-item.correct { background: rgba(80, 200, 120, 0.2); border-color: var(--emerald-green); box-shadow: 0 0 15px rgba(80, 200, 120, 0.4); }
+        .option-item.wrong { background: rgba(255, 51, 51, 0.2); border-color: var(--danger-red); animation: shake 0.4s; }
+
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
+
+        /* Subjective UI */
+        .rich-textarea { width: 100%; height: 150px; background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--glass-border); border-radius: 12px; padding: 15px; resize: none; font-size: 1rem; outline: none; margin-bottom: 10px; }
+        .rich-textarea:focus { border-color: var(--aurora-purple); box-shadow: 0 0 15px rgba(123, 104, 238, 0.3); }
+        .char-count { text-align: right; font-size: 0.8rem; color: #888; margin-bottom: 20px;}
+        
+        .upload-zone {
+            border: 2px dashed var(--electric-cyan); background: rgba(0, 255, 255, 0.05); padding: 30px;
+            border-radius: 12px; text-align: center; cursor: pointer; transition: 0.3s; margin-bottom: 15px;
+        }
+        .upload-zone:hover { background: rgba(0, 255, 255, 0.1); }
+        .upload-zone i { font-size: 3rem; color: var(--electric-cyan); margin-bottom: 15px; }
+        #imagePreview { max-width: 100%; max-height: 250px; border-radius: 8px; display: none; border: 2px solid var(--emerald-green); margin: 0 auto;}
+        .error-msg { color: var(--danger-red); font-weight: 600; margin-top: 10px; display: none; font-size: 1rem; text-align: center; background: rgba(255,51,51,0.1); padding: 10px; border-radius: 8px;}
+
+        /* ================= CELEBRATION & FEEDBACK ================= */
+        .feedback-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.3s;
+        }
+        .feedback-overlay.show { opacity: 1; }
+        .feedback-icon { font-size: 8rem; margin-bottom: 20px; animation: popBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; transform: scale(0);}
+        .feedback-text { font-size: 3rem; font-weight: 800; text-shadow: 0 4px 20px rgba(0,0,0,0.6); text-align: center; transform: scale(0); animation: popBounce 0.6s 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;}
+        @keyframes popBounce { to { transform: scale(1); } }
+
+        /* ================= AI TEACHER & HELPER ================= */
+        .ai-panel-btn { position: fixed; bottom: 30px; right: 30px; background: linear-gradient(45deg, var(--aurora-purple), var(--neon-pink)); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; cursor: pointer; box-shadow: 0 5px 20px rgba(255,105,180,0.5); z-index: 100; transition: 0.3s; color: white;}
+        .ai-panel-btn:hover { transform: scale(1.1) rotate(10deg); }
+        
+        .ai-chat-box {
+            position: fixed; bottom: 100px; right: 30px; width: 350px; background: rgba(11,12,16,0.95);
+            border: 1px solid var(--electric-cyan); border-radius: 16px; box-shadow: 0 10px 40px rgba(0,255,255,0.2);
+            display: none; flex-direction: column; overflow: hidden; z-index: 99; backdrop-filter: blur(20px);
+        }
+        .ai-chat-header { background: var(--electric-cyan); color: #000; padding: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;}
+        .ai-chat-body { padding: 15px; height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .ai-msg { background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; border-left: 4px solid var(--electric-cyan); font-size: 0.95rem;}
+        .ai-chat-controls { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--glass-border); }
+        .ai-chat-controls button { background: transparent; color: white; border: none; padding: 12px; cursor: pointer; border-right: 1px solid var(--glass-border); transition: 0.3s; font-weight: 600;}
+        .ai-chat-controls button:hover { background: rgba(0,255,255,0.1); color: var(--electric-cyan); }
+
+        .voice-controls { display: flex; gap: 10px; margin-bottom: 20px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 10px;}
+        .voice-btn { flex: 1; background: transparent; border: 1px solid var(--aurora-purple); color: white; border-radius: 8px; padding: 8px; cursor: pointer; transition: 0.3s;}
+        .voice-btn:hover { background: var(--aurora-purple); }
+
+        /* ================= RESULT & CERTIFICATE ================= */
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 30px 0; }
+        .stat-card { background: rgba(255,255,255,0.05); padding: 25px; border-radius: 16px; border: 1px solid var(--glass-border); text-align: center; box-shadow: inset 0 0 20px rgba(255,255,255,0.02);}
+        .stat-card h3 { color: #AAA; font-size: 1rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;}
+        .stat-card .val { font-size: 3rem; font-weight: 800; color: var(--golden-glow); }
+        .ai-report-box { grid-column: 1 / -1; background: rgba(123, 104, 238, 0.1); border: 1px solid var(--aurora-purple); padding: 30px; border-radius: 16px; text-align: left;}
+
+        /* Certificate Template (Hidden for PDF Generation) */
+        #certWrapper { position: absolute; left: -9999px; top: 0; width: 1100px; padding: 50px; background: #fff; color: #000; font-family: 'Times New Roman', serif; }
+        .cert-container { border: 15px solid #1e3a8a; padding: 10px; background: #fdfbf7; }
+        .cert-inner { border: 3px solid #d4af37; padding: 50px; text-align: center; position: relative; background: url('data:image/svg+xml;utf8,<svg opacity="0.05" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="black" stroke-width="2" fill="none"/></svg>') center/cover; }
+        .cert-inner h1 { color: #1e3a8a; font-size: 3.5rem; margin-bottom: 10px; letter-spacing: 2px;}
+        .cert-inner h2 { color: #d4af37; font-size: 2.2rem; margin-bottom: 40px; letter-spacing: 4px; text-transform: uppercase;}
+        .cert-name { font-size: 3.5rem; font-weight: bold; font-family: 'Brush Script MT', cursive; color: #b91c1c; margin: 30px 0; border-bottom: 2px solid #ccc; display: inline-block; padding: 0 40px;}
+        .cert-details { font-size: 1.4rem; line-height: 1.8; margin-bottom: 50px; color: #333;}
+        .cert-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 50px; }
+        .cert-seal { width: 130px; height: 130px; border: 5px double #d4af37; border-radius: 50%; color: #d4af37; line-height: 120px; font-weight: bold; font-size: 1.2rem; transform: rotate(-15deg); background: #1e3a8a;}
+        .cert-sig { border-top: 2px solid #000; width: 250px; padding-top: 10px; }
+
+        /* Anti Cheat Warning Modal */
+        #warningModal { position: fixed; top:0;left:0;width:100%;height:100%; background:rgba(0,0,0,0.9); z-index: 9999; display:none; align-items:center; justify-content:center; backdrop-filter: blur(10px);}
+        .warning-box { background: var(--danger-red); padding: 40px; border-radius: 20px; text-align: center; max-width: 500px; border: 3px solid white; box-shadow: 0 0 50px rgba(255, 51, 51, 0.6);}
+    </style>
+</head>
+<body>
+
+    <!-- Aurora Background & Icons -->
+    <div class="aurora-bg"></div>
+    <div class="floating-icons">
+        <i class="fa-solid fa-leaf" style="left: 10%; animation-duration: 25s;"></i>
+        <i class="fa-solid fa-tree" style="left: 30%; animation-duration: 20s; animation-delay: 2s;"></i>
+        <i class="fa-solid fa-paw" style="left: 60%; animation-duration: 22s; animation-delay: 5s;"></i>
+        <i class="fa-solid fa-dove" style="left: 80%; animation-duration: 18s; animation-delay: 1s;"></i>
+    </div>
+
+    <!-- AI Helper System -->
+    <div class="ai-panel-btn" onclick="toggleAIChat()" title="AI Assistant"><i class="fa-solid fa-robot"></i></div>
+    <div class="ai-chat-box" id="aiChatBox">
+        <div class="ai-chat-header">
+            <span><i class="fa-solid fa-microchip"></i> Kishan Sir's AI</span>
+            <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.2rem;" onclick="toggleAIChat()"></i>
+        </div>
+        <div class="ai-chat-body" id="aiChatBody">
+            <div class="ai-msg">Namaste! Main aapka AI Teacher hu. Best of luck for Chapter 5 Assessment! 🚀</div>
+        </div>
+        <div class="ai-chat-controls">
+            <button onclick="askAI('hint')"><i class="fa-solid fa-lightbulb"></i> Hint</button>
+            <button onclick="askAI('explain')"><i class="fa-solid fa-book-open"></i> Explain</button>
+        </div>
+    </div>
+
+    <!-- Anti Cheat Warning -->
+    <div id="warningModal">
+        <div class="warning-box">
+            <i class="fa-solid fa-shield-cat" style="font-size: 5rem; margin-bottom: 20px;"></i>
+            <h2 style="font-size: 2rem; margin-bottom: 10px;">ULTRA ANTI-CHEAT WARNING</h2>
+            <p id="warningText" style="font-size: 1.2rem; margin-bottom: 25px;">Suspicious activity detected.</p>
+            <button class="premium-btn" onclick="document.getElementById('warningModal').style.display='none'" style="background: white; color: var(--danger-red); border:none;">I Understand & Apologize</button>
+        </div>
+    </div>
+
+    <!-- Celebration / Sad Overlay -->
+    <div class="feedback-overlay" id="feedbackOverlay">
+        <div class="feedback-icon" id="feedbackIcon">🏆</div>
+        <div class="feedback-text" id="feedbackText">Excellent!</div>
+    </div>
+
+    <!-- ================= 1. REGISTRATION SCREEN ================= -->
+    <section class="screen active glass-panel" id="regScreen">
+        <div class="branding-header">
+            <h1>🌹 ROSE BUDS ENGLISH SCHOOL 🌹</h1>
+            <h2>Academic Session: 2026-2027</h2>
+            <div class="teacher-badge"><i class="fa-solid fa-chalkboard-user"></i> Prepared By: KISHAN SIR</div>
+            <h3 style="color: var(--premium-white); font-size: 1.6rem; margin-top:10px;">📘 CHAPTER 5 ASSESSMENT TEST</h3>
+            <p style="color: #AAA; margin-top:5px;">Conservation of Plants and Animals</p>
+        </div>
+        
+        <form onsubmit="startExam(event)">
+            <div class="input-group">
+                <input type="text" id="studentName" placeholder="Student Full Name" required>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="input-group"><input type="text" id="className" placeholder="Class" required></div>
+                <div class="input-group"><input type="text" id="section" placeholder="Section" required></div>
+                <div class="input-group"><input type="text" id="rollNumber" placeholder="Roll Number" required></div>
+                <div class="input-group"><input type="text" id="admissionNumber" placeholder="Admission No." required></div>
+            </div>
+            <button type="submit" class="premium-btn" style="width: 100%; margin-top: 15px; font-size: 1.3rem; padding: 18px;">
+                <i class="fa-solid fa-fingerprint"></i> Authenticate & Start Exam
+            </button>
+            <p style="text-align:center; margin-top:20px; font-size:0.85rem; color:var(--emerald-green);"><i class="fa-solid fa-lock"></i> Secured by Ultra Anti-Cheating Engine</p>
+        </form>
+    </section>
+
+    <!-- ================= 2. EXAM DASHBOARD & QUESTION SCREEN ================= -->
+    <section class="screen glass-panel" id="examScreen">
+        <div class="live-dashboard glass-panel" style="padding: 15px 30px; box-shadow: none; background: rgba(0,0,0,0.4);">
+            <div class="dash-item" style="color: var(--electric-cyan);"><i class="fa-solid fa-user-graduate"></i> <span id="displayStudent"></span></div>
+            <div class="dash-item xp"><i class="fa-solid fa-bolt"></i> XP: <span id="xpCount">0</span></div>
+            <div class="dash-item" style="color: var(--emerald-green);"><i class="fa-solid fa-bullseye"></i> Score: <span id="liveScore">0</span></div>
+            <div class="dash-item timer"><i class="fa-solid fa-stopwatch"></i> <span id="timerDisplay">80:00</span></div>
+        </div>
+
+        <div class="voice-controls">
+            <button class="voice-btn" onclick="aiRead()"><i class="fa-solid fa-volume-high"></i> Read</button>
+            <button class="voice-btn" onclick="aiPause()"><i class="fa-solid fa-pause"></i> Pause</button>
+            <button class="voice-btn" onclick="aiResume()"><i class="fa-solid fa-play"></i> Resume</button>
+        </div>
+
+        <div id="questionContainer">
+            <!-- Dynamic Question Content -->
+        </div>
+
+        <!-- Tracker Grid -->
+        <div class="tracker-grid" id="trackerGrid"></div>
+    </section>
+
+    <!-- ================= 3. RESULT SCREEN ================= -->
+    <section class="screen glass-panel" id="resultScreen">
+        <div class="branding-header">
+            <i class="fa-solid fa-trophy" style="font-size: 5rem; color: var(--golden-glow); margin-bottom: 20px;"></i>
+            <h1 style="font-size: 3rem;">🎉 EXAM SUBMITTED 🎉</h1>
+            <p style="font-size: 1.2rem; color: var(--electric-cyan);">Thank You for Participating.</p>
+        </div>
+        
+        <div class="result-grid">
+            <div class="stat-card">
+                <h3>Objective Score</h3>
+                <div class="val" id="resObjScore">0</div>
+                <p>Out of 40</p>
+            </div>
+            <div class="stat-card">
+                <h3>Subjective Score</h3>
+                <div class="val" style="font-size: 2rem; padding-top: 15px;">Pending Evaluation</div>
+            </div>
+            <div class="stat-card">
+                <h3>Current Grade</h3>
+                <div class="val" id="resGrade" style="color: var(--electric-cyan);">A</div>
+            </div>
+            <div class="ai-report-box">
+                <h3 style="color: var(--aurora-purple); font-size: 1.5rem; margin-bottom: 15px;"><i class="fa-solid fa-brain"></i> AI Performance Analysis</h3>
+                <p><strong>Strength:</strong> <span id="aiStrength">Evaluating...</span></p>
+                <p><strong>Weakness:</strong> <span id="aiWeakness">Evaluating...</span></p>
+                <p><strong>Study Plan:</strong> Revise Chapter 5 Notes thoroughly. Focus on subjective writing skills.</p>
+                <p style="margin-top: 15px; color: var(--golden-glow);"><em>Teacher Remarks: "Excellent digital attempt. Await final subjective evaluation by Kishan Sir."</em></p>
+            </div>
+        </div>
+
+        <button class="premium-btn" onclick="generateCertificate()" style="width: 100%; font-size: 1.3rem; padding: 20px;">
+            <i class="fa-solid fa-file-pdf"></i> Download Premium Certificate
+        </button>
+    </section>
+
+    <!-- Certificate Hidden Template -->
+    <div id="certWrapper">
+        <div class="cert-container">
+            <div class="cert-inner">
+                <h1>ROSE BUDS ENGLISH SCHOOL</h1>
+                <h2>Certificate of Achievement</h2>
+                <div class="cert-details">
+                    This is proudly presented to<br>
+                    <span class="cert-name" id="certName">Student Name</span><br>
+                    Class: <b id="certClass">8</b> &nbsp;|&nbsp; Roll No: <b id="certRoll">01</b> &nbsp;|&nbsp; Sec: <b id="certSec">A</b><br><br>
+                    For successfully completing the Chapter Assessment Test on <b>Conservation of Plants and Animals</b>.<br>
+                    Objective Score: <b id="certScore">0</b>/40 &nbsp;|&nbsp; Grade: <b id="certGrade">A</b>
+                </div>
+                <div class="cert-footer">
+                    <div class="cert-seal">SEAL</div>
+                    <div style="text-align: center;">
+                        <p style="font-family: 'Brush Script MT', cursive; font-size: 3rem; margin-bottom: -15px; color: #1e3a8a;">Kishan Sir</p>
+                        <div class="cert-sig">
+                            <b>KISHAN SIR</b><br>Class Teacher
+                        </div>
+                        <p style="margin-top: 10px; font-size: 0.9rem;">Date: <span id="certDate"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+/* ==========================================================================
+   QUESTION DATABASE (STRICTLY FROM CHAPTER 5 UPLOADS)
+   ========================================================================== */
+const examData = [
+    // --- SECTION A: OBJECTIVE (40 Questions) ---
+    // 5 Worksheet MCQs
+    { type: 'mcq', section: 'A', q: 'In our country, there are ______ national parks.', options: ['78', '67', '106/107', '74'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'All the plants found in a particular area are termed as:', options: ['flora', 'fauna', 'trees', 'garden'], ans: 0 },
+    { type: 'mcq', section: 'A', q: 'First National Park of India is:', options: ['Kanha National Park', 'Periyar National Park', 'Jim Corbett National Park', 'Bandipur National Park'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Which one of the following is not a conservation category of wildlife?', options: ['Extinct', 'Endangered', 'Endemic', 'Vulnerable'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'The ______ has recognised eight Red List categories of the species.', options: ['CBD', 'IUCN', 'WWF', 'WCU'], ans: 1 },
+
+    // 5 Worksheet Fill in the Blanks (Converted to exact text check)
+    { type: 'fill', section: 'A', q: 'A place where animals are protected in their natural habitat is called a Wildlife ________.', ans: ['sanctuary'] },
+    { type: 'fill', section: 'A', q: 'Species found only in a particular area is known as ________ species.', ans: ['endemic'] },
+    { type: 'fill', section: 'A', q: 'Migratory birds fly to far away places because of ________ changes.', ans: ['climatic', 'climate'] },
+    { type: 'fill', section: 'A', q: 'Different plant species are collectively called ________.', ans: ['flora'] },
+    { type: 'fill', section: 'A', q: 'Dodo and Dinosaur are two ________ animal species.', ans: ['extinct'] },
+
+    // 5 True/False from Notes
+    { type: 'tf', section: 'A', q: 'Deforestation increases the level of carbon dioxide in the atmosphere.', ans: true },
+    { type: 'tf', section: 'A', q: 'Desertification is the process of fertile land changing into deserts.', ans: true },
+    { type: 'tf', section: 'A', q: 'Felling trees, hunting and poaching are allowed in national parks.', ans: false },
+    { type: 'tf', section: 'A', q: 'Pachmarhi Biosphere Reserve contains Satpura National Park.', ans: true },
+    { type: 'tf', section: 'A', q: 'Making 1 tonne of paper requires 17 full-grown trees.', ans: true },
+
+    // 5 Match the following based on Notes (Format as MCQ for digital assessment)
+    { type: 'mcq', section: 'A', q: 'Match the following: Red Data Book correctly matches with:', options: ['Planting new trees', 'Record of endangered species', 'Endemic species', 'Movement of birds'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'Match the following: Reforestation correctly matches with:', options: ['Movement of birds', 'Record of endangered species', 'Planting new trees', 'Protecting tiger population'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Match the following: Giant Squirrel correctly matches with:', options: ['Extinct species', 'Endangered species', 'Endemic species', 'Migratory bird'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Match the following: Project Tiger correctly matches with:', options: ['Protecting tiger population', 'Planting new trees', 'Endemic flora', 'Recycling paper'], ans: 0 },
+    { type: 'mcq', section: 'A', q: 'Match the following: Migration correctly matches with:', options: ['Record of endangered species', 'Movement of birds for breeding', 'Endemic species', 'Desertification'], ans: 1 },
+
+    // 20 MCQs formulated from Chapter 5 Notes
+    { type: 'mcq', section: 'A', q: 'Which gas traps heat rays reflected by the earth causing global warming?', options: ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Removal of the top layer of soil leads to:', options: ['Global warming', 'Desertification', 'Reforestation', 'Biodiversity'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'The part of the Earth in which living organisms live or supports life is called:', options: ['Atmosphere', 'Hydrosphere', 'Lithosphere', 'Biosphere'], ans: 3 },
+    { type: 'mcq', section: 'A', q: 'The variety of organisms surviving on the earth is called:', options: ['Biodiversity', 'Biosphere', 'Flora', 'Fauna'], ans: 0 },
+    { type: 'mcq', section: 'A', q: 'Pachmarhi Biosphere Reserve consists of how many wildlife sanctuaries?', options: ['One', 'Two', 'Three', 'Four'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'Animals found in a particular area are known as:', options: ['Flora', 'Fauna', 'Endemic', 'Endangered'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'Species of plants and animals found exclusively in a particular area are called:', options: ['Endangered species', 'Extinct species', 'Endemic species', 'Migratory species'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Sal and wild mango are examples of:', options: ['Endemic fauna', 'Endemic flora', 'Endangered flora', 'Extinct flora'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'Animals whose numbers are diminishing to a level that they might face extinction are:', options: ['Endemic animals', 'Endangered animals', 'Extinct animals', 'Abundant animals'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'A source book which keeps a record of all endangered animals and plants is:', options: ['Green Data Book', 'Blue Data Book', 'Red Data Book', 'Black Data Book'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Migratory birds fly to far away areas due to:', options: ['Climatic changes', 'Hunting', 'Deforestation', 'Overpopulation'], ans: 0 },
+    { type: 'mcq', section: 'A', q: 'How many times can paper be recycled for use?', options: ['1 to 2 times', '3 to 4 times', '5 to 7 times', 'Cannot be recycled'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Restocking of destroyed forests by planting new trees is called:', options: ['Deforestation', 'Afforestation', 'Reforestation', 'Desertification'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Which act is aimed at protection and conservation of natural forests in India?', options: ['Wildlife Act', 'Forest (Conservation) Act', 'Project Tiger', 'Environment Act'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'What is a major consequence of reduced rainfall due to fewer trees?', options: ['Floods', 'Droughts', 'Earthquakes', 'Tsunami'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'Decreased water holding capacity of soil leads to:', options: ['Floods', 'Droughts', 'Desertification', 'Global warming'], ans: 0 },
+    { type: 'mcq', section: 'A', q: 'Areas strictly reserved for wildlife where they can freely use habitats are called:', options: ['Sanctuaries', 'Zoos', 'National Parks', 'Biosphere Reserves'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'In Pachmarhi Biosphere Reserve, the name of the National Park is:', options: ['Kanha', 'Bandipur', 'Satpura', 'Kaziranga'], ans: 2 },
+    { type: 'mcq', section: 'A', q: 'Satpura National Park is famous for being the:', options: ['Largest park', 'First Reserve Forest of India', 'Only tiger reserve', 'Bird sanctuary'], ans: 1 },
+    { type: 'mcq', section: 'A', q: 'Which of these is an extinct species?', options: ['Tiger', 'Wild buffalo', 'Dinosaur', 'Giant squirrel'], ans: 2 },
+
+    // --- SECTION B: SUBJECTIVE (10 Questions) ---
+    // 5 Short (3M)
+    { type: 'sub', section: 'B', marks: 3, q: 'Why should we conserve biodiversity?' },
+    { type: 'sub', section: 'B', marks: 3, q: 'What is Red Data Book?' },
+    { type: 'sub', section: 'B', marks: 3, q: 'List common wildlife sanctuaries.' },
+    { type: 'sub', section: 'B', marks: 3, q: 'What do you understand by the term migration?' },
+    { type: 'sub', section: 'B', marks: 3, q: 'Some tribals depend on the jungle. How?' },
+    // 5 Long (5M)
+    { type: 'sub', section: 'B', marks: 5, q: 'Explain how deforestation leads to reduced rainfall.' },
+    { type: 'sub', section: 'B', marks: 5, q: 'What will happen if the habitat of an animal is disturbed?' },
+    { type: 'sub', section: 'B', marks: 5, q: 'Describe the various causes of loss of wildlife.' },
+    { type: 'sub', section: 'B', marks: 5, q: 'Write a note on Project Tiger.' },
+    { type: 'sub', section: 'B', marks: 5, q: 'Why have forest reserves been established?' }
+];
+
+let currentQ = 0;
+let xp = 0;
+let objectiveScore = 0;
+let cheatViolations = 0;
+let timerInterval;
+let timeLeft = 4800; // 80 Minutes
+const synth = window.speechSynthesis;
+
+/* ================= 🛡️ ULTRA ANTI-CHEATING ENGINE ================= */
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('paste', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && (e.key === 'u' || e.key === 'c' || e.key === 'v' || e.key === 's'))) {
+        e.preventDefault(); triggerAntiCheat("Developer Tools / Shortcuts Disabled.");
+    }
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && document.getElementById('examScreen').classList.contains('active')) {
+        triggerAntiCheat("Tab switching or window minimization is prohibited!");
+    }
+});
+
+function triggerAntiCheat(msg) {
+    cheatViolations++;
+    document.getElementById('warningText').innerText = `${msg} (Violation ${cheatViolations}/3)`;
+    document.getElementById('warningModal').style.display = 'flex';
+    playAudio('wrong');
+    if (cheatViolations >= 3) {
+        alert("Maximum violations reached. Exam Auto-Submitted.");
+        endExam();
+    }
+}
+
+/* ================= 🎵 AUDIO ENGINE ================= */
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioContext();
+
+function playAudio(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+        osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.4);
+        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+    } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.5);
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+    }
+}
+
+/* ================= EXAM WORKFLOW ================= */
+function startExam(e) {
+    e.preventDefault();
+    if(document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(e=>{}); }
+    
+    document.getElementById('displayStudent').innerText = document.getElementById('studentName').value;
+    
+    document.getElementById('regScreen').classList.remove('active');
+    document.getElementById('examScreen').classList.add('active');
+    
+    buildTracker();
+    playAudio('success');
+    startTimer();
+    loadQuestion();
+}
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        if(timeLeft <= 0) return endExam();
+        timeLeft--;
+        let m = Math.floor(timeLeft / 60);
+        let s = timeLeft % 60;
+        let display = document.getElementById('timerDisplay');
+        display.innerText = `${m}:${s < 10 ? '0':''}${s}`;
+        if(timeLeft < 300) display.style.color = "var(--danger-red)";
+    }, 1000);
+}
+
+function buildTracker() {
+    const grid = document.getElementById('trackerGrid');
+    examData.forEach((q, i) => {
+        let box = document.createElement('div');
+        box.className = 'track-box';
+        box.id = `track_${i}`;
+        box.innerText = i + 1;
+        if(q.type === 'sub') box.classList.add('subjective');
+        grid.appendChild(box);
+    });
+}
+
+function loadQuestion() {
+    const qData = examData[currentQ];
+    const container = document.getElementById('questionContainer');
+    
+    // Highlight tracker
+    document.querySelectorAll('.track-box').forEach(b => b.classList.remove('active'));
+    document.getElementById(`track_${currentQ}`).classList.add('active');
+
+    let html = `
+        <div class="question-meta">SECTION ${qData.section} | QUESTION ${currentQ + 1} OF ${examData.length} | MARKS: ${qData.marks || 1}</div>
+        <div class="question-text">${qData.q}</div>
+    `;
+
+    if (qData.type === 'mcq' || qData.type === 'tf') {
+        html += `<div class="options-grid">`;
+        let opts = qData.type === 'tf' ? ['True', 'False'] : qData.options;
+        opts.forEach((opt, i) => {
+            let val = qData.type === 'tf' ? (opt==='True') : i;
+            html += `<div class="option-item" onclick="checkObjective(${val}, ${qData.ans}, this)"><i class="fa-regular fa-circle"></i> ${opt}</div>`;
+        });
+        html += `</div>`;
+    } else if (qData.type === 'fill') {
+        html += `
+            <div class="input-group">
+                <input type="text" id="fillAns" placeholder="Type exact word..." autocomplete="off">
+            </div>
+            <button class="premium-btn" onclick="checkFill(this)" style="width:100%;"><i class="fa-solid fa-lock"></i> Lock Answer</button>
+        `;
+    } else if (qData.type === 'sub') {
+        html += `
+            <p style="color:var(--golden-glow); margin-bottom:10px;"><i class="fa-solid fa-keyboard"></i> Option 1: Type Answer</p>
+            <textarea class="rich-textarea" placeholder="Write your detailed answer here..."></textarea>
+            
+            <p style="color:var(--golden-glow); margin:20px 0 10px 0;"><i class="fa-solid fa-camera"></i> Option 2: Upload Handwritten Answer (White Paper Only)</p>
+            <div class="upload-zone" onclick="document.getElementById('camInput').click()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Click to Open Camera / Upload Sheet</p>
+            </div>
+            <input type="file" id="camInput" accept="image/*" capture="environment" hidden onchange="detectWhitePaper(this)">
+            <p class="error-msg" id="uploadError">❌ Please upload a clear handwritten answer on a clean white sheet only.</p>
+            <img id="imagePreview">
+            
+            <button class="premium-btn" onclick="saveSubjective()" style="width:100%; margin-top:20px;"><i class="fa-solid fa-floppy-disk"></i> Save & Next</button>
+        `;
+    }
+    
+    container.innerHTML = html;
+}
+
+/* ================= QUESTION EVALUATION ================= */
+function checkObjective(selected, correct, el) {
+    document.querySelectorAll('.option-item').forEach(item => item.classList.add('locked'));
+    let tracker = document.getElementById(`track_${currentQ}`);
+    
+    if (selected === correct) {
+        el.classList.add('correct');
+        el.innerHTML = `<i class="fa-solid fa-circle-check"></i> ` + el.innerText;
+        objectiveScore++; xp += 50; tracker.classList.add('correct');
+        triggerCelebration(true);
+    } else {
+        el.classList.add('wrong');
+        el.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ` + el.innerText;
+        tracker.classList.add('wrong');
+        triggerCelebration(false);
+        // Highlight correct
+        document.querySelectorAll('.option-item').forEach((item, i) => {
+            let val = examData[currentQ].type === 'tf' ? (item.innerText.trim()==='True') : i;
+            if(val === correct) { item.classList.add('correct'); item.innerHTML = `<i class="fa-solid fa-circle-check"></i> ` + item.innerText; }
+        });
+    }
+    updateDash();
+    setTimeout(nextQuestion, 2000); // Auto advance
+}
+
+function checkFill(btn) {
+    let val = document.getElementById('fillAns').value.trim().toLowerCase();
+    btn.disabled = true; btn.innerText = "Locked";
+    document.getElementById('fillAns').disabled = true;
+    
+    let tracker = document.getElementById(`track_${currentQ}`);
+    let correctArr = examData[currentQ].ans;
+    
+    if (correctArr.includes(val)) {
+        objectiveScore++; xp += 50; tracker.classList.add('correct'); triggerCelebration(true);
+    } else {
+        tracker.classList.add('wrong'); triggerCelebration(false);
+    }
+    updateDash();
+    setTimeout(nextQuestion, 2000);
+}
+
+function saveSubjective() {
+    triggerCelebration(true, "Answer Saved! ✅");
+    setTimeout(nextQuestion, 1500);
+}
+
+/* ================= ⚠ WHITE PAPER ALGORITHM ================= */
+function detectWhitePaper(input) {
+    const file = input.files[0];
+    if(!file) return;
+    
+    const img = new Image();
+    const reader = new FileReader();
+    
+    reader.onload = e => {
+        img.src = e.target.result;
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 100; canvas.height = 100; 
+            ctx.drawImage(img, 0, 0, 100, 100);
+            
+            const imgData = ctx.getImageData(0,0,100,100).data;
+            let rTotal=0, gTotal=0, bTotal=0;
+            
+            for(let i=0; i<imgData.length; i+=4) { rTotal += imgData[i]; gTotal += imgData[i+1]; bTotal += imgData[i+2]; }
+            
+            let pixels = imgData.length / 4;
+            let avgR = rTotal/pixels; let avgG = gTotal/pixels; let avgB = bTotal/pixels;
+            
+            // White Paper Rule: High Brightness (> 140) and RGB values are relatively close (not purely red/blue/green)
+            if(avgR > 140 && avgG > 140 && avgB > 140) {
+                document.getElementById('uploadError').style.display = 'none';
+                let preview = document.getElementById('imagePreview');
+                preview.src = e.target.result; preview.style.display = 'block';
+            } else {
+                document.getElementById('uploadError').style.display = 'block';
+                document.getElementById('imagePreview').style.display = 'none';
+                input.value = ""; playAudio('wrong');
+            }
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+/* ================= EFFECTS & UX ================= */
+function triggerCelebration(isCorrect, customMsg=null) {
+    const overlay = document.getElementById('feedbackOverlay');
+    const icon = document.getElementById('feedbackIcon');
+    const txt = document.getElementById('feedbackText');
+    
+    if (isCorrect) {
+        icon.innerText = customMsg ? "💾" : "🏆"; 
+        txt.innerText = customMsg ? customMsg : "Excellent! Correct Answer 🎉"; 
+        txt.style.color = "var(--golden-glow)";
+        playAudio('success');
+        if(!customMsg) confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, zIndex: 2000 });
+    } else {
+        icon.innerText = "😢"; txt.innerText = "Nice Try 😊 Keep Learning 🚀"; txt.style.color = "var(--danger-red)";
+        playAudio('wrong');
+    }
+    
+    overlay.classList.add('show');
+    setTimeout(() => { overlay.classList.remove('show'); }, 1800);
+}
+
+function updateDash() {
+    document.getElementById('xpCount').innerText = xp;
+    document.getElementById('liveScore').innerText = objectiveScore;
+}
+
+function nextQuestion() {
+    if(synth.speaking) synth.cancel();
+    currentQ++;
+    if (currentQ >= examData.length) endExam();
+    else loadQuestion();
+}
+
+/* ================= AI TEACHER / HELPER ================= */
+function aiRead() {
+    if(synth.speaking) synth.cancel();
+    let utterance = new SpeechSynthesisUtterance(examData[currentQ].q);
+    utterance.lang = 'en-IN'; utterance.rate = 0.9;
+    synth.speak(utterance);
+}
+function aiPause() { synth.pause(); }
+function aiResume() { synth.resume(); }
+
+function toggleAIChat() {
+    const chat = document.getElementById('aiChatBox');
+    chat.style.display = chat.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function askAI(type) {
+    const body = document.getElementById('aiChatBody');
+    if (type === 'hint') {
+        body.innerHTML += `<div class="ai-msg"><strong>💡 Hint:</strong> Focus on the words. All questions are directly from Chapter 5 Notes by Kishan Sir.</div>`;
+    } else {
+        body.innerHTML += `<div class="ai-msg"><strong>📘 Explain:</strong> Ye question Conservation of Plants and Animals se liya gaya hai. Read the chapter worksheet again!</div>`;
+    }
+    body.scrollTop = body.scrollHeight;
+}
+
+/* ================= FINAL SUBMISSION & CERTIFICATE ================= */
+function endExam() {
+    clearInterval(timerInterval);
+    document.getElementById('examScreen').classList.remove('active');
+    document.getElementById('resultScreen').classList.add('active');
+    
+    document.getElementById('resObjScore').innerText = objectiveScore;
+    
+    let perc = (objectiveScore / 40) * 100;
+    let grade = 'Needs Improvement';
+    if(perc >= 90) { grade = "A+ (Outstanding)"; document.getElementById('aiStrength').innerText = "Perfect recall of objective concepts!"; document.getElementById('aiWeakness').innerText = "None detected."; }
+    else if(perc >= 75) { grade = "A (Excellent)"; document.getElementById('aiStrength').innerText = "Strong fundamental knowledge."; document.getElementById('aiWeakness').innerText = "Slight confusion in definitions.";}
+    else if(perc >= 50) { grade = "B (Good)"; document.getElementById('aiStrength').innerText = "Average retention."; document.getElementById('aiWeakness').innerText = "Revise Red Data Book and Flora/Fauna differences.";}
+    else { document.getElementById('aiStrength').innerText = "Attempted all questions."; document.getElementById('aiWeakness').innerText = "Requires complete chapter revision."; }
+    
+    document.getElementById('resGrade').innerText = grade;
+    
+    // Massive Celebration
+    let duration = 3000; let end = Date.now() + duration;
+    (function frame() {
+        confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#4169E1', '#00FFFF', '#FFD700'] });
+        confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#4169E1', '#00FFFF', '#FFD700'] });
+        if (Date.now() < end) requestAnimationFrame(frame);
+    }());
+    playAudio('success'); setTimeout(() => playAudio('success'), 400);
+}
+
+function generateCertificate() {
+    document.getElementById('certName').innerText = document.getElementById('studentName').value;
+    document.getElementById('certClass').innerText = document.getElementById('className').value;
+    document.getElementById('certRoll').innerText = document.getElementById('rollNumber').value;
+    document.getElementById('certSec').innerText = document.getElementById('section').value;
+    document.getElementById('certScore').innerText = objectiveScore;
+    document.getElementById('certGrade').innerText = document.getElementById('resGrade').innerText;
+    document.getElementById('certDate').innerText = new Date().toLocaleDateString();
+    
+    const element = document.getElementById('certWrapper');
+    element.style.position = 'relative'; element.style.left = '0';
+    
+    html2pdf().set({
+        margin: 0,
+        filename: 'Kishan_Sir_Science_Certificate.pdf',
+        image: { type: 'jpeg', quality: 1.0 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+    }).from(element).save().then(()=>{
+        element.style.position = 'absolute'; element.style.left = '-9999px';
+    });
+}
+</script>
+</body>
+</html>
